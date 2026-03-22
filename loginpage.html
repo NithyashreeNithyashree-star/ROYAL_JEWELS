@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Login | Royal Jewels</title>
+<style>
+body{
+    margin:0;
+    font-family: 'Poppins', sans-serif;
+    /* background image */
+    background: url('https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760aa947423_prop_1.jpg&w=1920&q=75') no-repeat center center;
+    background-size: cover; /* make it cover entire screen */
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+.container{
+    background:white;
+    width:380px;
+    padding:40px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,0.2);
+    transition:0.3s;
+}
+.container:hover{ transform:translateY(-5px);}
+h2{ margin-bottom:10px;}
+p{ color:gray; margin-bottom:25px;}
+#user-info{ display:none;}
+#user-image{ width:90px; border-radius:50%; margin-top:15px;}
+button{
+    margin-top:20px;
+    padding:12px 25px;
+    border:none;
+    background:#1e3c72;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    transition:0.3s;
+}
+button:hover{ background:#16305a;}
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+    outline:none;
+}
+input:focus{ border-color:#1e3c72; box-shadow:0 0 5px rgba(30,60,114,0.5);}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Welcome to Royal Jewels</h2>
+    <p>Sign in to continue</p>
+
+    <!-- Simulated Login -->
+    <div id="login-box">
+        <input type="text" id="name" placeholder="Full Name">
+        <input type="email" id="email" placeholder="Email">
+        <button onclick="login()">Login</button>
+    </div>
+
+    <!-- User Info -->
+    <div id="user-info">
+        <img id="user-image" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+        <h3 id="user-name"></h3>
+        <p id="user-email"></p>
+        <button onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<script>
+function login(){
+    const name=document.getElementById("name").value;
+    const email=document.getElementById("email").value;
+    if(name==="" || email===""){ alert("Fill all fields"); return;}
+    
+    const user={name,email,picture:"https://cdn-icons-png.flaticon.com/512/149/149071.png"};
+    localStorage.setItem("user", JSON.stringify(user));
+
+    document.getElementById("login-box").style.display="none";
+    document.getElementById("user-info").style.display="block";
+    document.getElementById("user-name").innerText=name;
+    document.getElementById("user-email").innerText=email;
+}
+
+function logout(){
+    localStorage.removeItem("user");
+    location.reload();
+}
+
+window.onload=function(){
+    const user=JSON.parse(localStorage.getItem("user"));
+    if(user){
+        document.getElementById("login-box").style.display="none";
+        document.getElementById("user-info").style.display="block";
+        document.getElementById("user-name").innerText=user.name;
+        document.getElementById("user-email").innerText=user.email;
+        document.getElementById("user-image").src=user.picture;
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timeless Treasure, Endless Beauty</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',sans-serif;background:#fff;color:#76880d;}
+
+/* LOGIN PAGE STYLES */
+#loginPage{display:flex;justify-content:center;align-items:center;height:100vh;background:url('https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760aa947423_prop_1.jpg&w=1920&q=75') no-repeat center/cover;}
+.login-container{background:white;padding:40px;border-radius:15px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.2);transition:0.3s;}
+.login-container:hover{transform:translateY(-5px);}
+.login-container input{width:100%;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #ccc;outline:none;}
+.login-container input:focus{border-color:#1e3c72;box-shadow:0 0 5px rgba(30,60,114,0.5);}
+.login-container button{margin-top:20px;padding:12px 25px;border:none;background:#1e3c72;color:white;border-radius:8px;cursor:pointer;transition:0.3s;}
+.login-container button:hover{background:#16305a;}
+
+/* MAIN SITE STYLES */
+#mainSite{display:none;}
+header{position:fixed;top:0;width:100%;background:#96a008;color:white;display:flex;justify-content:space-between;align-items:center;padding:15px 8%;z-index:1000;transition:0.3s;}
+header.scrolled{background:#400000;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+.logo{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;}
+nav a{color:white;margin-left:15px;text-decoration:none;font-weight:500;cursor:pointer;}
+nav a:hover{color:gold;}
+.hero{margin-top:70px;height:80vh;background:url('https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F6%2F16d530556_prop.jpg&w=1920&q=75') center/cover no-repeat;display:flex;justify-content:center;align-items:center;text-align:center;color:rgb(178, 175, 12);position:relative;}
+.hero::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);}
+.hero-content{position:relative;z-index:1;}
+.hero h1{font-size:55px;margin-bottom:20px;}
+.btn{background:gold;padding:12px 30px;text-decoration:none;color:black;font-weight:bold;border-radius:30px;cursor:pointer;}
+.products{padding:60px 8%;display:none;}
+.products h2{text-align:center;margin-bottom:40px;}
+.collection-btns{text-align:center;margin-bottom:30px;display:none;}
+.collection-btns button{margin:15px 10px;padding:13px 25px;border:none;background:#248f0a;color:white;border-radius:5px;cursor:pointer;font-weight:bold;}
+.collection-btns button:hover{background:gold;color:black;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px;}
+.card{border:1px solid #eee;box-shadow:0 5px 15px rgba(0,0,0,0.05);transition:0.3s;padding-bottom:15px;border-radius:10px;cursor:pointer;position:relative;}
+.card:hover{transform:translateY(-10px);box-shadow:0 8px 25px rgba(0,0,0,0.2);}
+.card img{width:100%;height:250px;object-fit:cover;border-radius:10px;}
+.card h3{padding:15px;}
+.price{padding:0 15px;color:#6d0000;font-weight:bold;}
+.card button{margin:10px 15px;padding:10px;background:#6d0000;color:white;border:none;cursor:pointer;border-radius:5px;}
+footer{background:#111;color:white;text-align:center;padding:30px;margin-top:50px;}
+#aboutContent{display:none;padding:30px;text-align:center;}
+@media(max-width:768px){.hero h1{font-size:38px;}}
+
+/* CART & WISHLIST MODALS */
+.cart,.wishlist,.product-detail{display:none;position:fixed;right:0;top:0;width:400px;height:100%;background:white;box-shadow:-5px 0 20px rgba(0,0,0,0.2);padding:20px;overflow-y:auto;z-index:2000;}
+.cart h2,.wishlist h2,.product-detail h2{margin-bottom:20px;}
+.cart button,.product-detail button{margin-top:10px;padding:10px;width:100%;background:#6d0000;color:white;border:none;border-radius:5px;cursor:pointer;}
+.quantity-input{width:60px;padding:5px;margin-left:5px;border-radius:5px;border:1px solid #ccc;}
+.close-btn{cursor:pointer;position:absolute;top:10px;right:15px;font-size:18px;font-weight:bold;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-container">
+    <h2>Welcome to Royal Jewels</h2>
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- MAIN SITE -->
+<div id="mainSite">
+<header id="header">
+  <div class="logo">Timeless Treasure, Endless Beauty</div>
+  <nav>
+    <a href="#" onclick="showHero()">Home</a>
+    <a onclick="toggleAbout()">About</a>
+    <a onclick="toggleCart()">Cart (<span id="cart-count">0</span>)</a>
+    <a onclick="toggleWishlist()">Wishlist (<span id="wishlist-count">0</span>)</a>
+    <a id="loginBtn" onclick="logout()">Logout</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>Royal Jewels</h1>
+    <p>Premium Gold Silver & Diamond Collection</p>
+    <a class="btn" style="margin-top: 30px;display: inline-block;" onclick="showCollections()">Explore our Collections</a>
+  </div>
+</section>
+
+<section class="products" id="products">
+  <h2>Featured Products</h2>
+  <div class="collection-btns" id="collectionBtns">
+    <button onclick="filterCategory('Necklaces')">Necklaces</button>
+    <button onclick="filterCategory('Rings')">Rings</button>
+    <button onclick="filterCategory('Bangles')">Bangles</button>
+    <button onclick="filterCategory('Cuff Bracelets')">Cuff Bracelets</button>
+    <button onclick="filterCategory('Earrings')">Earrings</button>
+    <button onclick="filterCategory('Coins')">Coins</button>
+    <button onclick="filterCategory('Bracelets')">Bracelets</button>
+    <button onclick="filterCategory('Anklets')">Anklets</button>
+    <button onclick="filterCategory('All')">All</button>
+  </div>
+  <div class="grid" id="product-grid"></div>
+</section>
+
+<div id="aboutContent">
+
+  <section>
+<section style="background:url('https://kanyaramesh.com/wp-content/uploads/2024/04/kaniya-diamond_New-scaled.jpg') center/cover no-repeat; padding:80px 20px; color:white; text-align:center;">
+
+<h1 style="font-size:48px; margin-bottom:20px;">Elegance Without Compromise</h1>
+<p style="max-width:700px; margin:auto; font-size:18px; line-height:1.8;">
+At Royal Jewels, we believe jewellery is more than an ornament. It represents
+memories, emotions, and timeless elegance. Our collections combine traditional
+craftsmanship with modern designs to create pieces that celebrate every
+special moment in life.
+</p>
+
+</section>
+
+<section style="padding:60px 20px; text-align:center; background:#fafafa;">
+
+<h2 style="font-size:36px; margin-bottom:40px;">Our Services</h2>
+
+<div style="display:flex; justify-content:center; gap:30px; flex-wrap:wrap;">
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Materials & Quality</h3>
+<p>
+We use only the finest gold, diamonds, and gemstones, ensuring purity, brilliance, and lasting 
+value in every piece. Every item undergoes strict quality checks.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Modern Elegance</h3>
+<p>Royal Jewels seamlessly blends traditional artistry with modern designs, making every piece 
+  perfect for weddings, celebrations, and daily elegance.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Customer Care</h3>
+<p>We prioritize customer satisfaction by offering personalized services,
+trusted guidance, and an unforgettable jewellery shopping experience.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Innovation & Design</h3>
+<p>Innovation drives our designs. Our creative team explores trends, inspirations, and techniques 
+  to craft unique jewellery that stands out.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Awards & Recognition</h3>
+<p>Royal Jewels has received accolades for excellence in design and customer service, strengthening
+   our position as a trusted luxury jewellery brand.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Legacy</h3>
+<p>Every piece of Royal Jewels is a legacy of elegance, artistry, and passion. Join our journey 
+  where every jewel tells a story.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Craftsmanship</h3>
+<p>Every piece of Royal Jewels is meticulously handcrafted by skilled artisans. Attention to 
+  detail, precision, and quality is at the core of our craftsmanship.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Our Vision</h3>
+<p>At Royal Jewels, our vision is to redefine luxury jewellery with creativity, authenticity, and 
+  customer satisfaction at the heart of everything we do.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Design Philosophy</h3>
+<p>Our design philosophy combines innovation with traditional craftsmanship, ensuring jewellery 
+  that is both timeless and contemporary.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Sustainability</h3>
+<p>Royal Jewels is committed to ethical sourcing and sustainable practices, ensuring that luxury 
+  is responsible and environmentally conscious.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Exclusive Services</h3>
+<p>From bespoke creations to personalized consultations, our exclusive services cater to customers 
+  seeking a unique and refined experience.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Customization</h3>
+<p>We offer tailored jewellery services to bring your dream designs to life, making every piece 
+  truly yours.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Global Presence</h3>
+<p>Royal Jewels has a global presence, reaching customers with exquisite designs and premium 
+  service, expanding our legacy beyond borders.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Heritage & Tradition</h3>
+<p>Our jewellery celebrates India’s rich heritage, combining traditional techniques with 
+  contemporary aesthetics for timeless beauty.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Events & Exhibitions</h3>
+<p>Royal Jewels participates in global exhibitions and curated events, showcasing craftsmanship 
+  and connecting with jewellery enthusiasts worldwide.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Community & Social Responsibility</h3>
+<p>Royal Jewels actively engages in community initiatives and supports artisans, promoting 
+  craftsmanship and social welfare.</p></div>
+
+<div style="background:white; padding:25px; width:260px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.1); transition:0.4s;">
+<h3>Join the Royal Experience</h3>
+<p>Every piece you own from Royal Jewels is part of a legacy of elegance and craftsmanship. 
+  Thank you for joining us on this journey of beauty, tradition, and innovation.</p></div>
+
+<section>
+<section style="background:url('https://blog.tanishq.co.in/wp-content/uploads/2025/08/Clip-path-group-8-1.png') center/cover no-repeat; padding:80px 20px; color:white; text-align:center;">
+
+<h1 style="font-size:48px; margin-bottom:20px;">Thank You!</h1>
+<p style="max-width:700px; margin:auto; font-size:18px; line-height:1.8;">
+"Akshaya" means never-diminishing. This Akshaya Tritiya, invest in a tradition that lasts forever. 
+Adorn yourself in the purity of our exquisitely crafted gold, diamond, and silver collections. 
+Let the divine blessings of Goddess Lakshmi fill your home with abundance. Visit [Shop Name] to 
+choose from our special festive designs and make this auspicious day truly unforgettable.
+Offer: Free Gold Coin on purchases above [₹15,00,000]!</p></section>
+</div>
+</section>
+
+</div>
+
+<!-- CART, WISHLIST, PRODUCT DETAIL MODALS -->
+<div class="cart" id="cart">
+  <h2>Your Cart</h2>
+  <div id="cart-items"></div>
+  <p class="total">Total: ₹<span id="total">0</span></p>
+  <button id="buyBtn" onclick="buyProduct()">Proceed to Order</button>
+  <span class="close-btn" onclick="toggleCart()">✖</span>
+</div>
+
+<div class="wishlist" id="wishlist">
+  <h2>Your Wishlist</h2>
+  <div id="wishlist-items"></div>
+  <span class="close-btn" onclick="toggleWishlist()">✖</span>
+</div>
+
+<div class="product-detail" id="productDetail">
+  <span class="close-btn" onclick="toggleDetail()">✖</span>
+  <h2 id="detail-name"></h2>
+  <img id="detail-img" src="" style="width:100%;height:300px;object-fit:normal;border-radius:10px;margin-bottom:10px;">
+  <p>Price: ₹<span id="detail-price"></span></p>
+  <p>Quantity: <input type="number" id="detail-quantity" class="quantity-input" value="1" min="1"></p>
+  <p id="stockStatus">In Stock</p>
+  <p>Delivery Date: <span id="detail-delivery"></span></p>
+
+  <select id="ratingInput">
+  <option value="">Rating</option>
+  <option value="1">1</option>
+  <option value="2">2</option>
+  <option value="3">3</option>
+  <option value="4">4</option>
+  <option value="5">5</option>
+</select>
+
+<textarea id="reviewInput"></textarea>
+<div id="product-rating"></div>
+<button onclick="addReview()">Submit Review</button>
+
+  <button onclick="addDetailCart()">Add to Cart</button>
+  <button onclick="addDetailWishlist()">♥ Add to Wishlist</button>
+</div>
+
+<footer>
+<p>E-mail: support@royaljewels.com | To Order products , Enquiry , Payment , Customer Care Contact: +91 94489 72349 | Phone No: 2434 3757, 2434 3727, 2434 3544 | Address: No.12,Nageswaran Road, (Opp.Panagal Park)T.Nagar, Chennai-600017, Tamil Nadu</p>
+<p>© 2026 Royal Jewels | Royal Jewels</p>
+</footer>
+
+<script>
+// LOGIN PAGE
+function login(){
+  const name=document.getElementById("name").value;
+  const email=document.getElementById("email").value;
+  if(!name||!email){alert("Fill all fields");return;}
+  if(!name.trim() || !email.includes("@")){
+  alert("Enter valid name and email");
+  return;
+}
+  localStorage.setItem("user", JSON.stringify({name,email}));
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("mainSite").style.display="block";
+  document.getElementById("loginBtn").innerText="Logout";
+}
+
+// LOGOUT
+function logout(){
+  localStorage.removeItem("user");
+  location.reload();
+}
+
+// CHECK LOGIN
+window.onload=function(){
+  const user=JSON.parse(localStorage.getItem("user"));
+  if(user){
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("mainSite").style.display="block";
+    document.getElementById("loginBtn").innerText="Logout";
+  }
+renderProducts(products);
+}
+
+// ABOUT TOGGLE
+function toggleAbout(){
+  const about=document.getElementById("aboutContent");
+  about.style.display=about.style.display==="block"?"none":"block";
+}
+
+// HERO DISPLAY
+function showHero(){
+  document.querySelector(".hero").scrollIntoView({behavior:"smooth"});
+}
+
+// PRODUCTS DATA
+const products=[
+{name:"Imperial Lakshmi Floral Gold Choker ➤ Weight in gms: 70.447",price:1336981,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760aa947836_prop.jpg&w=1920&q=75",category:"Necklaces",stock:5},
+{name:"Radiant Lakshmi Gold Necklace ➤ Weight in gms: 46.027 ➤ Chain Size in Inch = 22''",price:861394,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760aa947423_prop_1.jpg&w=1920&q=75",category:"Necklaces",stock:0},
+{name:"Rosy Leaf Charm Gold Necklace ➤ Weight in gms: 17.821",price:338759,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F3%2F135b228406_profile.jpg&w=1920&q=75",category:"Necklaces",stock:5},
+{name:"Resplendent Ornate Gold Knot Necklace ➤ Weight in gms: 10.757 ➤ Chain Size in Inch = 18''",price:197070,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760ag001699_prop.jpg&w=1920&q=75",category:"Necklaces",stock:3},
+{name:"Eternal Hearts Diamond Necklace ➤ Weight in gms: 6.968",price:80812,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F8%2F6%2F862a004374_prop_2.jpg&w=1920&q=75",category:"Necklaces",stock:2},
+{name:"Radiant Harmony Diamond Pendant ➤ Weight in gms: 5.063",price:90253,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F8%2F6%2F861a040209_prop_2.jpg&w=1920&q=75",category:"Necklaces",stock:0},
+{name:"Imperial Ethereal Charm Gold Necklace ➤ Weight in gms: 40.5",price:726163,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F2%2F22ac160325_prop.jpg&w=1920&q=75",category:"Necklaces",stock:4},
+{name:"Sunlit Leaf Golden Elegance Gold Necklace ➤ Weight in gms: 32.928",price:625954,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F0%2F102a262435_model_2_1.jpg&w=1920&q=75",category:"Necklaces",stock:2},
+{name:"Sophisticated Floral Tapestry Gold Necklace ➤ Weight in gms: 43.73",price:804746,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760a000016_model_2_1.jpg&w=1920&q=75",category:"Necklaces",stock:0},
+{name:"Grandeur Floral Paradise Gold Necklace ➤ Weight in gms: 34.674",price:629912,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760a000107_model_2_1.jpg&w=1920&q=75",category:"Necklaces",stock:0},
+{name:"Adorable Fancy Peacock Silver Necklace Set",price:103189,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a014690_mood.jpg&w=1920&q=75",category:"Necklaces",stock:7},
+{name:"Sparkling Pearl Charms Silver Necklace Set",price:71059,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a014718_mood.jpg&w=1920&q=75",category:"Necklaces",stock:9},
+{name:"Grandeur Petite Floral Silver necklace Set",price:78539,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a014717_base_2.jpg&w=1920&q=75",category:"Necklaces",stock:2},
+{name:"Adorable Fancy Peacock Silver Necklace Set",price:103189,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a014690_mood.jpg&w=1920&q=75",category:"Necklaces",stock:5},
+
+{name:"Textured Dual Finish Gold Ring ➤ Weight in  gms: 5.96 ➤ Ring Size = 20",price:108644,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F6%2F4%2F64aa946236_hover_1.jpg&w=1920&q=75",category:"Rings",stock:1},
+{name:"Spakling Floral Entwined Gold Ring ➤ Weight in gms: 3.724 ➤ Ring Size = 16",price:70020,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F3%2F8%2F38a452280_hover_1_1.jpg&w=1920&q=75",category:"Rings",stock:4},
+{name:"Elegant Textured Gold Ring ➤ Weight in gms: 8.114 ➤ Ring Size = 19",price:149930,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F4%2F24d707516_hover_1_1.jpg&w=1920&q=75",category:"Rings",stock:2},
+{name:"Modish Engraved Gold Ring ➤ Weight in gms: 7.449 ➤ Ring Size = 20",price:113819,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F4%2F24d716593_hover_1.jpg&w=1920&q=75",category:"Rings",stock:1},
+{name:"Glitzy Stoned Butterfly Gold Ring ➤ Weight in gms: 3.047 ➤ Ring Size = 20",price:54452,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F3%2F8%2F38a452354_mood_1.jpg&w=1920&q=75",category:"Rings",stock:1},
+{name:"Celebrations Wedding Ring(Ladies) ➤ Weight in gms: 5.56 ➤ Ring Size = 18",price:99211,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F6%2F4%2F64a168525_base_1_1_1.jpg&w=1920&q=75",category:"Rings",stock:0},
+{name:"Aureate Lakshmi Lotus Gold Vanki Ring ➤ gms: 4.767 ➤ Ring Size = 12",price:89210,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760a011993_prop.jpg&w=1920&q=75",category:"Rings",stock:3},
+{name:"Twin Lustre Heart Gold Ring ➤ gms: 2.062 ➤ Ring Size = 8",price:31362,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F0%2F1051rga000927_prop.jpg&w=1920&q=75",category:"Rings",stock:1},
+{name:"Divine Lakshmi Crested Antique Gold Vanki Ring ➤ Weight in gms: 3.224 ➤ Ring Size = 11",price:60422,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760aa947793_prop.jpg&w=1920&q=75",category:"Rings",stock:1},
+{name:"Minimalistic Geometric Gold Ring ➤ gms:6.832 ➤ Ring Size = 22",price:121908,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F4%2F24d716582_hover_2_1.jpg&w=1920&q=75",category:"Rings",stock:1},
+{name:"Stylish Greek key design Silver Ring ➤ Ring Size = 21",price:5439,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a051380_prop.jpg&w=1920&q=75",category:"Rings",stock:1},
+{name:"Graceful Floral Fiber Design Silver Ring ➤ Ring Size = 18",price:1104,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F265a001580_1.jpg&w=1920&q=75",category:"Rings",stock:1},
+{name:"Stylish Beaded Pattern Adjustable Silver Ring ➤ Ring Size = 18",price:2719,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a016231_mood.jpg&w=1920&q=75",category:"Rings",stock:3},
+
+{name:"Color Harmony Gold Bangle ➤ Weight in gms: 13.772 ➤ Pro Size = 2.6",price:254402,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760a011789_prop.jpg&w=1920&q=75",category:"Bangles",stock:2},
+{name:"Sacrosanct Floral Radiance Gold Bangles ➤ Weight in gms: 39.962 ➤ Pro Size = 2.10",price:753833,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F2%2F22aa952560_prop.jpg&w=1920&q=75",category:"Bangles",stock:4},
+{name:"Stylish Pink-Stoned Textured Gold Bangles ➤ Weight in gms: 15.666 ➤ Pro Size = 2.4",price:283348,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F9%2F19c167923_prop_1.jpg&w=1920&q=75",category:"Bangles",stock:3},
+{name:"Traditional Floral Engraved Gold Bangles ➤ Weight in gms: 24.195 ➤ Pro Size = 2.10",price:414289,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F9%2F19aa954392_prop.jpg&w=1920&q=75",category:"Bangles",stock:0},
+{name:"Delightful Rabbit Design Silver Bangles",price:"8499",img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a051000_prop_1.jpg&w=1920&q=75",category:"Bangles",stock:2},
+
+{name:"Modern and Bold Textured Mens Gold Kada ➤ Weight in gms: 31.314",price:562061,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F0%2F20b318506_additional1.jpg&w=1920&q=75",category:"Cuff Bracelets",stock:4},
+{name:"Floral Heritage Gold Bangle ➤ Weight in gms: 32.521",price:560734,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F1%2F21a266174_additional.jpg&w=1920&q=75",category:"Cuff Bracelets",stock:5},
+{name:"Beloved Open Type Floral Gold Bracelet ➤ Weight in gms: 11.904",price:211635,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F3%2F135a786375_base_1_1.jpg&w=1920&q=75",category:"Cuff Bracelets",stock:3},
+{name:"Romantic Heart Gold Bracelets ➤ Weight in gms: 11.329",price:201078,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F3%2F135ac038121_mood_1.jpg&w=1920&q=75",category:"Cuff Bracelets",stock:0},
+{name:"Contemporary Leaf Openable Gold Bracelets ➤ Weight in gms: 11.171",price:198274,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F3%2F135a844996_base_1.jpg&w=1920&q=75",category:"Cuff Bracelets",stock:5},
+{name:"Minimalist with Floral Flair Gold Bracelet ➤ Weight in gms: 8.404",price:149162,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F0%2F20aa667688_prop.jpg&w=1920&q=75",category:"Cuff Bracelets",stock:0},
+{name:"Petite Leaf Accents Gold Bracelet ➤ Weight in gms: 8.316",price:147600,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F0%2F20aa667689_prop.jpg&w=1920&q=75",category:"Cuff Bracelets",stock:3},
+
+{name:"Charming Glow Gold Jumkha Earrings ➤ Weight in gms: 8.994",price:160101,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760a010810_prop_1.jpg&w=1920&q=75",category:"Earrings",stock:0},
+{name:"Embrace Timeless Beauty Gold Earrings ➤ Weight in gms: 8.646",price:160173,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F7%2F27aa946530_base.jpg&w=1920&q=75",category:"Earrings",stock:0},
+{name:"Impressive Glint Stone Gold Earrings ➤ Weight in gms: 5.619",price:104561,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F4%2Fd%2F4d883841_mood_1_1.jpg&w=1920&q=75",category:"Earrings",stock:5},
+{name:"Sculpted Elegance Gold Hoop Earrings ➤ Weight in gms: 6.732",price:124728,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F4%2Fa%2F4aa971030_prop.jpg&w=1920&q=75",category:"Earrings",stock:5},
+{name:"Majestic Peacock With Dual Stone Gold Earrings ➤ Weight in gms: 6.782",price:121948,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F4%2Fd%2F4d442461_base_1.jpg&w=1920&q=75",category:"Earrings",stock:3},
+{name:"Beautiful Mini Leaf Gold Earrings ➤ Weight in gms: 6.7",price:119836,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F4%2Fd%2F4d377696_mood_1_1.jpg&w=1920&q=75",category:"Earrings",stock:4},
+{name:"Elegant Delicate Floral Gold Earrings ➤ Weight in gms: 3.878",price:71083,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760a011472_prop_1.jpg&w=1920&q=75",category:"Earrings",stock:2},
+{name:"Delicate Textured Petal Gold Earrings ➤ Weight in gms: 3.162",price:60182,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760a011448_prop_1.jpg&w=1920&q=75",category:"Earrings",stock:4},
+{name:"Gorgeous Floral Drops Gold Earrings ➤ Weight in gms: 9.83",price:177631,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760a000067_mood_1.jpg&w=1920&q=75",category:"Earrings",stock:5},
+{name:"Resplendent Dangling Gold Earrings ➤ Weight in gms: 9.344",price:168849,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F7%2F6%2F760a010409_mood_1.jpg&w=1920&q=75",category:"Earrings",stock:6},
+{name:"Trendy Interlocked Swirls Gold Earrings ➤ Weight in gms: 9.273",price:165736,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F4%2Fd%2F4d442311_mood_1.jpg&w=1920&q=75",category:"Earrings",stock:2},
+{name:"Contemporary Little Heart Rose Gold Earrings ➤ Weight in gms: 8.964",price:135182,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F1%2F3%2F137a097296_prop.jpg&w=1920&q=75",category:"Earrings",stock:2},
+
+{name:"22KT - Divine Ashta Ganapathy Gold Coins ➤ Weight in gms: 7.963",price:125489,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2Fw%2Fk%2Fwk-file-1.jpg&w=1920&q=75",category:"Coins",stock:6},
+{name:"22KT - Divine Arupadai Murugan Gold Coins ➤ Weight in gms: 5.969",price:94065,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F26ab049018_base.jpg&w=1920&q=75",category:"Coins",stock:5},
+{name:"5 In 1 Auspicious Pancha Aishwaryam 22KT Gold Coins ➤ Weight in gms: 5.018",price:79466,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2Ff%2Fi%2Ffinal_psd_5_g-without_tag_1_2_1.jpg&w=1920&q=75",category:"Coins",stock:3},
+{name:"22KT - 40 Grams Lakshmi Gold Coin ➤ Weight in gms: 40.019",price:630659,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F4%2F0%2F40_gm_2_2.jpg&w=1920&q=75",category:"Coins",stock:7},
+{name:"24 KT - 8 Grams Divine Lakshmi Gold Coin ➤ Weight in gms: 7.994",price:141579,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F4%2F5%2F45aa975995_hover_1.jpg&w=1920&q=75",category:"Coins",stock:7},
+{name:"250 Grams Silver Bar ➤ Weight in gms: 249.96",price:75307,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F4%2F7%2F477d128839_additional_1_1.jpg&w=1920&q=75",category:"Coins",stock:3},
+{name:"250 Grams Silver Bar ➤ Weight in gms: 249.96",price:75307,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F4%2F7%2F477d128839_additional_1_1.jpg&w=1920&q=75",category:"Coins",stock:0},
+
+{name:"Forever Bound Sterling Silver Bracelet",price:9349,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a017206_mood.jpg&w=1920&q=75",category:"Bracelets",stock:4},
+{name:"Modern Two Tone Silver Bracelet",price:5779,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a062795_prop.jpg&w=1920&q=75",category:"Bracelets",stock:5},
+{name:"Ornate Silver Floral Bracelet with Deep Red Stones",price:6119,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a062817_prop.jpg&w=1920&q=75",category:"Bracelets",stock:0},
+{name:"Fancy Infinity Design Rose Gold Polish Silver Bracelet ➤ Pro Size = 7.5''",price:5439,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a062653_prop.jpg&w=1920&q=75",category:"Bracelets",stock:5},
+{name:"Magnificent Interconnected Silver Bracelet ➤ Pro Size = 8''",price:14959,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a051208_prop.jpg&w=1920&q=75",category:"Bracelets",stock:2},
+{name:"Sublime Butterfly Silver Bracelet➤ Pro Size = 7.5''",price:6459,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a017206_mood.jpg&w=1920&q=75",category:"Bracelets",stock:0},
+{name:"Circle of Tranquility Aquamarine Stone Sterling Silver Bracelet ➤ Pro Size = 7.5''",price:3909,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a007733_mood_1.jpg&w=1920&q=75",category:"Bracelets",stock:2},
+{name:"Playful Hues Silver Bracelet ➤ Pro Size = 8''",price:12749,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a042938_base.jpg&w=1920&q=75",category:"Bracelets",stock:5},
+{name:"Unconventional Elegance Geometric Floral Silver Bangles",price:5599,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F264a001070_mood.jpg&w=1920&q=75",category:"Bracelets",stock:2},
+{name:"Minimalist Infinity Silver Bracelet ➤ Pro Size = 7.5''",price:2634,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F265a004198_mood_1_1.jpg&w=1920&q=75",category:"Bracelets",stock:5},
+
+{name:"Refulgent Blooming Bud Silver Anklets",price:8499,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F263a009613_mood.jpg&w=1920&q=75",category:"Anklets",stock:6},
+{name:"Fancy Black Beaded Silver Anklets ➤ Pro Size = 10.5''",price:3739,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F263a010595_mood_1.jpg&w=1920&q=75",category:"Anklets",stock:7},
+{name:"Classy Shimmering Double Layer Silver Anklets ➤ Pro Size = 10.5''",price:10199,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F263a007600_mood_1.jpg&w=1920&q=75",category:"Anklets",stock:6},
+{name:"Radiant Dew Drop Silver Anklets ➤ Pro Size = 10.5''",price:7199,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F263a005296_mood_2.jpg&w=1920&q=75",category:"Anklets",stock:5},
+{name:"Sassy V Pattern Silver Anklets ➤ Pro Size = 10.5''",price:5799,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F263a003934_hover.jpg&w=1920&q=75",category:"Anklets",stock:3},
+{name:"Beauteous Floral Silver Anklets ➤ Pro Size = 10.5''",price:11559,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F263a005506_mood_1.jpg&w=1920&q=75",category:"Anklets",stock:2},
+{name:"Glimmering Jingle Sterling Silver Anklet ➤ Pro Size = 10.5''",price:6599,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F263a012331_prop.jpg&w=1920&q=75",category:"Anklets",stock:3},
+{name:"Tri-Bead Textured Gold Anklet ➤ Pro Size = 5''",price:185537,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F8%2Fb%2F8b850305_hover.jpg&w=1920&q=75",category:"Anklets",stock:8},
+{name:"Simple Sleek Silver Anklet ➤ Pro Size = 10.5''",price:6799,img:"https://www.grtjewels.com/_next/image/?url=https%3A%2F%2Fmedia.grtjewels.com%2Fcatalog%2Fproduct%2Fcache%2F529b66f1f87de88553487754ab9e4dd4%2F2%2F6%2F263a003620_base.jpg&w=1920&q=75",category:"Anklets",stock:4},
+
+];
+const grid=document.getElementById("product-grid");
+function displayProducts(){
+    const container=document.getElementById('product-display-grid');
+    
+}
+
+
+
+
+// RENDER PRODUCTS
+function renderProducts(list){
+  grid.innerHTML="";
+  list.forEach(p=>{
+    let card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`<img src="${p.img}" onclick="showDetail('${p.name}')"><h3>${p.name}</h3><p class="price">₹${p.price}</p>`;
+    grid.appendChild(card);
+  });
+}
+
+// SHOW COLLECTIONS
+function showCollections(){
+
+const products = document.getElementById("products");
+const buttons = document.getElementById("collectionBtns");
+
+if(products.style.display === "block"){
+products.style.display = "none";
+buttons.style.display = "none";
+}else{
+products.style.display = "block";
+buttons.style.display = "block";
+products.scrollIntoView({behavior:"smooth"});
+}
+
+}
+
+// FILTER CATEGORY
+function filterCategory(cat){
+  if(cat==="All"){renderProducts(products);return;}
+  renderProducts(products.filter(p=>p.category===cat));
+}
+
+// CART & WISHLIST
+let cart=[], wishlist=[], currentDetail=null, total=0;
+
+// ADD TO CART FROM PRODUCT DETAIL
+function addDetailCart(){ 
+
+  const qty = parseInt(document.getElementById("detail-quantity").value);
+
+  if(currentDetail.stock <= 0){
+    alert("Out of Stock!");
+    return;
+  }
+
+  if(qty > currentDetail.stock){
+    alert("Only " + currentDetail.stock + " items available!");
+    return;
+  }
+
+  currentDetail.stock -= qty;   
+
+  for(let i=0;i<qty;i++){
+    cart.push({
+      name: currentDetail.name,
+      price: currentDetail.price
+    });
+
+    total += currentDetail.price;   
+  }
+
+  document.getElementById("total").innerText = total;
+  document.getElementById("cart-count").innerText = cart.length;
+
+  displayCart();
+  toggleDetail();
+}
+
+// ADD TO WISHLIST FROM DETAIL
+function addDetailWishlist(){
+  wishlist.push({name: currentDetail.name, price: currentDetail.price});
+  document.getElementById("wishlist-count").innerText = wishlist.length;
+  displayWishlist();
+  toggleDetail();
+}
+
+// DISPLAY CART
+function displayCart(){
+  let items="";
+  cart.forEach((item,idx)=>{
+    const delivery = new Date(); 
+    delivery.setDate(delivery.getDate()+10);
+    items+=`<p>${item.name} - ₹${item.price} | Delivery: ${delivery.toLocaleDateString()} <button onclick="removeCart(${idx})">✖</button></p>`;
+  });
+  document.getElementById("cart-items").innerHTML=items;
+}
+
+
+// REMOVE CART ITEM
+function removeCart(idx){
+  total-=cart[idx].price;
+  cart.splice(idx,1);
+  document.getElementById("total").innerText=total;
+  displayCart();
+  document.getElementById("cart-count").innerText = cart.length;
+}
+
+// TOGGLE CART/WISHLIST
+function toggleCart(){
+  const c=document.getElementById("cart");
+  c.style.display=c.style.display==="block"?"none":"block";
+}
+function toggleWishlist(){
+  const w=document.getElementById("wishlist");
+  w.style.display=w.style.display==="block"?"none":"block";
+}
+
+// DISPLAY WISHLIST
+function displayWishlist(){
+  let items="";
+  wishlist.forEach((item,idx)=>{
+    items+=`<p>${item.name} - ₹${item.price} <button onclick="removeWishlist(${idx})">✖</button></p>`;
+  });
+  document.getElementById("wishlist-items").innerHTML=items;
+}
+
+// REMOVE WISHLIST ITEM
+function removeWishlist(idx){
+  wishlist.splice(idx,1);
+  displayWishlist();
+  document.getElementById("wishlist-count").innerText = wishlist.length;
+}
+
+// PRODUCT DETAIL
+function showDetail(name){
+  currentDetail=products.find(p=>p.name===name);
+  document.getElementById("productDetail").style.display="block";
+  document.getElementById("detail-name").innerText=currentDetail.name;
+  document.getElementById("detail-img").src=currentDetail.img;
+  document.getElementById("detail-price").innerText=currentDetail.price;
+  document.getElementById("detail-quantity").value=1;
+  document.getElementById("stockStatus").innerText =
+currentDetail.stock > 0
+? `In Stock: ${currentDetail.stock}`
+: "Out of Stock";
+const today = new Date();
+  const delivery = new Date(today);
+  delivery.setDate(delivery.getDate() + 3);
+  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById("detail-delivery").innerText = "Delivery Date: " + delivery.toLocaleDateString('en-IN', options);
+
+
+  const ratingDiv=document.getElementById("product-rating");
+  ratingDiv.innerHTML="";
+  for(let i=1;i<=5;i++){
+    let star=document.createElement("span");
+    star.innerHTML="★";
+    star.style.cursor="pointer";
+    star.onclick=function(){alert("Thank you for rating!");};
+    ratingDiv.appendChild(star);
+  }
+}
+
+// CLOSE DETAIL
+function toggleDetail(){
+  document.getElementById("productDetail").style.display="none";
+}
+
+// CHECKOUT / PAYMENT SIMULATION
+function checkout(){
+  if(cart.length===0){ alert("Cart empty"); return; }
+  alert("Thank you! Your payment has been successfully processed by our secure payment partner.Your order has been placed and is being processed. Please note: this website is currently under development, and more features will be added in future enhancements.");
+  cart=[];
+  total=0;
+  displayCart();
+}
+
+function buyProduct(){
+
+  if(!currentDetail){
+    alert("Select product");
+    return;
+  }
+
+  if(currentDetail.stock <= 0){
+    alert("Out of Stock!");
+    return;
+  }
+
+
+  checkout(); // reuse checkout
+}
+
+function renderProducts(list){
+  grid.innerHTML="";
+  list.forEach(p=>{
+    let card=document.createElement("div");
+    card.className="card";
+
+    let stockText = p.stock > 0 
+      ? `<p style="color:green;">In Stock (${p.stock})</p>`
+      : `<p style="color:red;">Out of Stock</p>`;
+
+    card.innerHTML=`
+      <img src="${p.img}" onclick="showDetail('${p.name}')">
+      <h3>${p.name}</h3>
+      <p class="price">₹${p.price}</p>
+      ${stockText}
+    `;
+
+    grid.appendChild(card);
+  });
+}
+
+function addReview(){
+
+  console.log(currentDetail);
+
+  if(!currentDetail || !currentDetail.name){
+    alert("Select a product first!");
+    return;
+  }
+
+  let rating = document.getElementById("ratingInput").value;
+  let text = document.getElementById("reviewInput").value;
+
+  if(!rating || !text){
+    alert("Please fill rating and review");
+    return;
+  }
+
+  const key = "reviews_" + currentDetail.name.replace(/\s+/g,"_");
+
+  let reviews = JSON.parse(localStorage.getItem(key)) || [];
+
+  reviews.push({
+    user: "Guest",
+    rating: parseInt(rating),
+    text: text,
+    likes: 0
+  });
+
+  localStorage.setItem(key, JSON.stringify(reviews));
+
+  document.getElementById("ratingInput").value = "";
+  document.getElementById("reviewInput").value = "";
+
+  alert("Review submitted successfully!");
+
+  function loadReviews(){
+  const key = "reviews_" + currentDetail.name.replace(/\s+/g,"_");
+  let reviews = JSON.parse(localStorage.getItem(key)) || [];
+
+  let reviewHTML = "<h3>Reviews:</h3>";
+
+  reviews.forEach(r=>{
+    reviewHTML += `
+      <p>⭐ ${r.rating}/5</p>
+      <p>${r.text}</p>
+      <hr>
+    `;
+  });
+
+  document.getElementById("product-rating").innerHTML = reviewHTML;
+}
+  loadReviews();
+}
+
+window.addEventListener("scroll", function(){
+  const header = document.getElementById("header");
+  header.classList.toggle("scrolled", window.scrollY > 50);
+});
+
+</script>
+</body>
+</html>
